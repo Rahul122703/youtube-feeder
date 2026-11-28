@@ -1,37 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FavVideos
 
-## Getting Started
+The latest upload from each of your favourite YouTube channels, grouped by category and shown in your priority order.
 
-First, run the development server:
+- YouTube-style cards: thumbnail, title, channel avatar, views, "x days ago", priority badge, NEW badge (< 24h)
+- **Manage channels** drawer: drag-and-drop (mouse, touch or keyboard: focus the grip, Space, arrows, Space), up/down buttons, add by `@handle` or URL, remove, reset to default
+- Sort by **Priority** or **Newest**
+- No database and no API key. Your list and order live in your browser's `localStorage`
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Production: `npm run build && npm start`, or deploy the folder to Vercel as-is.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The browser can't read YouTube data directly (CORS), so two small Next.js API routes run server-side:
 
-## Learn More
+| Route | What it does |
+| --- | --- |
+| `GET /api/latest?ids=UC…,UC…` | Reads each channel's public RSS feed for the `UULF…` playlist (long-form uploads only: Shorts and live streams are excluded) and returns the newest video. Cached 10 min in memory; `&fresh=1` bypasses the cache (used by the refresh button). |
+| `GET /api/resolve?q=@handle` | Turns a handle or URL into a channel id + name (used by "Add a channel"). |
 
-To learn more about Next.js, take a look at the following resources:
+If a feed can't be fetched, the card says **Not verified** and links to the channel. Nothing is invented.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-"# youtube-feeder" 
+Default channels live in [src/lib/defaultChannels.ts](src/lib/defaultChannels.ts).
