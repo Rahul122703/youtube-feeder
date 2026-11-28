@@ -1,73 +1,168 @@
 @import "tailwindcss";
 
+/* ---------- Design tokens (semantic; components never use raw hex) ----------
+   Light is the default; dark follows the OS unless <html data-theme="light|dark"> overrides it. */
 :root {
-  --bg: #ffffff;
-  --surface: #f2f2f2;
-  --surface-2: #e5e5e5;
-  --fg: #0f0f0f;
-  --muted: #606060;
-  --line: #e5e5e5;
-  --accent: #ff0033;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --surface-3: #e2e8f0;
+  --elevated: #ffffff;
+  --fg: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --accent: #e11d48;
+  --accent-hover: #be123c;
+  --accent-fg: #ffffff;
+  --accent-soft: #ffe4e6;
+  --ring: #e11d48;
+  --fresh: #047857;
+  --danger: #dc2626;
+  --overlay: rgb(15 15 20 / 0.78);
+  --scrim: rgb(15 23 42 / 0.45);
+  --shadow: 0 10px 30px -12px rgb(15 23 42 / 0.25);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f0f0f;
-    --surface: #212121;
-    --surface-2: #2d2d2d;
-    --fg: #f1f1f1;
-    --muted: #aaaaaa;
-    --line: #303030;
-    --accent: #ff0033;
+  :root:not([data-theme="light"]) {
+    --bg: #0b0b10;
+    --surface: #15151c;
+    --surface-2: #1e1e27;
+    --surface-3: #2a2a35;
+    --elevated: #121218;
+    --fg: #f8fafc;
+    --muted: #a1a1aa;
+    --line: #26262f;
+    --accent: #e11d48;
+    --accent-hover: #f43f5e;
+    --accent-fg: #ffffff;
+    --accent-soft: rgb(225 29 72 / 0.16);
+    --ring: #fb7185;
+    --fresh: #047857;
+    --danger: #f87171;
+    --overlay: rgb(0 0 0 / 0.72);
+    --scrim: rgb(0 0 0 / 0.6);
+    --shadow: 0 16px 40px -16px rgb(0 0 0 / 0.7);
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b0b10;
+  --surface: #15151c;
+  --surface-2: #1e1e27;
+  --surface-3: #2a2a35;
+  --elevated: #121218;
+  --fg: #f8fafc;
+  --muted: #a1a1aa;
+  --line: #26262f;
+  --accent: #e11d48;
+  --accent-hover: #f43f5e;
+  --accent-fg: #ffffff;
+  --accent-soft: rgb(225 29 72 / 0.16);
+  --ring: #fb7185;
+  --fresh: #047857;
+  --danger: #f87171;
+  --overlay: rgb(0 0 0 / 0.72);
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow: 0 16px 40px -16px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-elevated: var(--elevated);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ring: var(--ring);
+  --color-fresh: var(--fresh);
+  --color-danger: var(--danger);
+  --color-overlay: var(--overlay);
+  --color-scrim: var(--scrim);
+  --shadow-pop: var(--shadow);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-html {
-  scrollbar-gutter: stable; /* no layout jump when the drawer locks scrolling */
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    scrollbar-gutter: stable; /* no layout jump when the drawer locks scrolling */
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select,
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  /* Sticky header must not cover focused elements (WCAG 2.2). */
+  :target,
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
 }
 
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-}
-
+/* ---------- Skeleton ---------- */
 @keyframes shimmer {
   100% {
     transform: translateX(100%);
   }
 }
-
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--surface-2);
 }
 .skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 6%, transparent), transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 7%, transparent), transparent);
   animation: shimmer 1.4s infinite;
 }
 
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.animate-toast-in {
+  animation: toast-in 200ms ease-out;
+}
+
+/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .skeleton::after {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

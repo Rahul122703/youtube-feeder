@@ -1,6 +1,6 @@
 "use client";
 
-import { DownloadIcon } from "../icons";
+import { Download } from "lucide-react";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 
 /** Shown only when the browser says the app can be installed (Chrome/Edge/Android). */
@@ -10,13 +10,13 @@ export default function InstallButton() {
 
   return (
     <button
+      type="button"
       onClick={install}
-      title="Install FavVideos as an app"
-      className="flex items-center gap-1.5 rounded-full border border-line px-3 py-2 text-sm font-semibold text-fg transition-colors hover:bg-surface"
+      aria-label="Install FavVideos as an app"
+      className="inline-flex size-11 items-center justify-center gap-1.5 rounded-full border border-line text-sm font-semibold text-fg transition-colors duration-150 hover:bg-surface-2 sm:h-10 sm:w-auto sm:px-4"
     >
-      <DownloadIcon width={16} height={16} />
+      <Download size={18} aria-hidden />
       <span className="hidden sm:inline">Install app</span>
-      <span className="sm:hidden">Install</span>
     </button>
   );
 }

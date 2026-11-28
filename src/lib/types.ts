@@ -1,3 +1,5 @@
+import type { CategoryColor } from "./categoryColors";
+
 export type Channel = {
   /** YouTube channel id, e.g. UC-CSyyi47VX1lD9zyeABW3w. Stable key. */
   channelId: string;
@@ -9,6 +11,7 @@ export type Channel = {
 export type Category = {
   id: string;
   name: string;
+  color?: CategoryColor;
   /** Array order is the priority order (index 0 = priority 1). */
   channels: Channel[];
 };
@@ -20,6 +23,8 @@ export type Video = {
   thumbnail: string;
   published: string;
   views: number | null;
+  /** Length in seconds; null if it couldn't be read. */
+  duration: number | null;
 };
 
 export type ChannelFeed = {

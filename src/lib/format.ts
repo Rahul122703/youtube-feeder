@@ -33,6 +33,25 @@ export function formatViews(n: number | null): string | null {
   return `${v} view${n === 1 ? "" : "s"}`;
 }
 
+/** 1543 -> "25:43", 3723 -> "1:02:03" (YouTube style). */
+export function formatDuration(seconds: number | null | undefined): string | null {
+  if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+/** 1543 -> "25 minutes 43 seconds" for screen readers. */
+export function spokenDuration(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  const part = (n: number, u: string) => (n ? `${n} ${u}${n === 1 ? "" : "s"}` : "");
+  return [part(h, "hour"), part(m, "minute"), part(s, "second")].filter(Boolean).join(" ");
+}
+
 export function isNew(iso: string, now = Date.now()): boolean {
   return now - Date.parse(iso) < DAY;
 }

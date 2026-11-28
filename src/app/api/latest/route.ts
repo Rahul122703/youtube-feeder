@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CHANNEL_ID_RE } from "@/lib/defaultChannels";
-import { getAvatar, getLatestVideo } from "@/lib/server/youtube";
+import { getAvatar, getDuration, getLatestVideo } from "@/lib/server/youtube";
 import type { ChannelFeed, LatestResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -18,10 +18,13 @@ export async function GET(req: NextRequest) {
   const results = await Promise.all(
     ids.map(async (channelId): Promise<ChannelFeed> => {
       const [video, avatar] = await Promise.allSettled([getLatestVideo(channelId, fresh), getAvatar(channelId)]);
+      const latest = video.status === "fulfilled" ? video.value : null;
+      // Length comes from the watch page; a failure there just hides the length badge.
+      const duration = latest ? await getDuration(latest.id).catch(() => null) : null;
       return {
         channelId,
         avatar: avatar.status === "fulfilled" ? avatar.value : null,
-        video: video.status === "fulfilled" ? video.value : null,
+        video: latest ? { ...latest, duration } : null,
         error: video.status === "rejected" ? "Not verified" : undefined,
       };
     }),

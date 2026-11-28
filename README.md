@@ -3,9 +3,13 @@
 The latest upload from each of your favourite YouTube channels, grouped by category and shown in your priority order.
 
 - YouTube-style cards: thumbnail, title, channel avatar, views, "x days ago", priority badge, NEW badge (< 24h)
-- **Manage channels** drawer: drag-and-drop (mouse, touch or keyboard: focus the grip, Space, arrows, Space), up/down buttons, add by `@handle` or URL, remove, reset to default
-- Sort by **Priority** or **Newest**
-- Channels with nothing in the last N days (3/7/14/30/60, set in the drawer) move to a compact **No recent uploads** list under each category
+- Responsive: category sidebar on desktop (≥1024px), category chips on phone/tablet, 1–4 column grid
+- **Manage** drawer (full screen on phones) with three tabs:
+  - **Channels**: add by `@handle` or URL, drag-and-drop priority (mouse, touch or keyboard: focus the grip, Space, arrows, Space), up/down, open on YouTube, move to another category, remove (with Undo)
+  - **Categories**: create (name + colour), rename (tap the name), recolour (tap the dot), reorder, delete (with Undo)
+  - **Settings**: recent window, System/Light/Dark theme, reset to defaults
+- Filter by category, sort by **Priority** or **Newest**
+- Channels with nothing in the last N days (3/7/14/30/60) move to a compact **No recent uploads** list under each category
 - **Installable PWA**: "Install app" button (Chrome/Edge/Android; on iPhone use Share → Add to Home Screen). Opens offline with your last-loaded videos
 - No database and no API key. Your list and order live in your browser's `localStorage`
 

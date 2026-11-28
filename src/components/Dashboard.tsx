@@ -2,29 +2,41 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Header from "./Header";
-import CategorySection from "./CategorySection";
-import ManageDrawer from "./manage/ManageDrawer";
-import { AlertIcon } from "./icons";
+import Toolbar from "./Toolbar";
+import Sidebar from "./nav/Sidebar";
+import CategoryChips from "./nav/CategoryChips";
+import CategorySection from "./videos/CategorySection";
+import { ErrorBanner, NoCategories, OfflineBanner } from "./StatusBanners";
+import ManageDrawer, { type ManageTab } from "./manage/ManageDrawer";
+import ChannelsTab from "./manage/ChannelsTab";
+import CategoriesTab from "./manage/CategoriesTab";
+import SettingsTab from "./manage/SettingsTab";
+import { ToastProvider } from "./ui/Toast";
 import { useChannelConfig } from "@/hooks/useChannelConfig";
 import { useLatestVideos } from "@/hooks/useLatestVideos";
 import { useStoredState } from "@/hooks/useStoredState";
+import { useTheme } from "@/hooks/useTheme";
 import { DEFAULT_RECENT_DAYS, RECENT_DAY_OPTIONS, type SortBy } from "@/lib/display";
+import { categoryStats } from "@/lib/stats";
 
 const isSort = (v: unknown): v is SortBy => v === "priority" || v === "newest";
 const isRecentDays = (v: unknown): v is number => RECENT_DAY_OPTIONS.includes(v as number);
+const isString = (v: unknown): v is string => typeof v === "string";
 
-export default function Dashboard() {
+function DashboardInner() {
   const config = useChannelConfig();
-  const ids = useMemo(
-    () => config.categories.flatMap((c) => c.channels.map((ch) => ch.channelId)),
-    [config.categories],
-  );
+  const { categories } = config;
+  const ids = useMemo(() => categories.flatMap((c) => c.channels.map((ch) => ch.channelId)), [categories]);
   const { feeds, fetchedAt, refreshing, error, refresh } = useLatestVideos(ids, config.hydrated);
 
-  const [manageOpen, setManageOpen] = useState(false);
-  const closeManage = useCallback(() => setManageOpen(false), []);
   const [sortBy, setSortBy] = useStoredState<SortBy>("favvideos:sort", "priority", isSort);
   const [recentDays, setRecentDays] = useStoredState("favvideos:recentDays", DEFAULT_RECENT_DAYS, isRecentDays);
+  const [savedView, setView] = useStoredState("favvideos:view", "all", isString);
+  const [theme, setTheme] = useTheme();
+  const [manage, setManage] = useState<{ open: boolean; tab: ManageTab; focusNew?: number }>({
+    open: false,
+    tab: "channels",
+  });
   const [, setTick] = useState(0);
 
   // Re-render every minute so "x minutes ago" stays current.
@@ -33,55 +45,113 @@ export default function Dashboard() {
     return () => clearInterval(t);
   }, []);
 
+  const view = categories.some((c) => c.id === savedView) ? savedView : "all";
+  const current = categories.find((c) => c.id === view);
+  const shown = current ? [current] : categories;
+
+  const stats = useMemo(
+    () => Object.fromEntries(categories.map((c) => [c.id, categoryStats(c, feeds, recentDays)])),
+    [categories, feeds, recentDays],
+  );
+  const shownStats = shown.map((c) => stats[c.id]);
+  const total = shownStats.reduce((n, s) => n + s.total, 0);
+  const recent = shownStats.reduce((n, s) => n + s.recent, 0);
+  const loading = shownStats.some((s) => s.loading);
+
+  const openManage = useCallback((tab: ManageTab) => setManage({ open: true, tab }), []);
+  const newCategory = useCallback(() => setManage({ open: true, tab: "categories", focusNew: Date.now() }), []);
+  const closeManage = useCallback(() => setManage((m) => ({ ...m, open: false })), []);
+  const changeView = (id: string) => {
+    setView(id);
+    window.scrollTo({ top: 0 });
+  };
+
   return (
     <>
-      <Header
-        fetchedAt={fetchedAt}
-        refreshing={refreshing}
-        onRefresh={refresh}
-        onManage={() => setManageOpen(true)}
-        sortBy={sortBy}
-        onSortChange={setSortBy}
-      />
+      <Header fetchedAt={fetchedAt} refreshing={refreshing} onRefresh={refresh} onManage={() => openManage("channels")} />
 
-      <main className="mx-auto flex max-w-[1600px] flex-col gap-12 px-4 py-6 sm:px-6 sm:py-8">
-        {error && (
-          <div
-            role="alert"
-            className="flex items-center gap-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm"
-          >
-            <AlertIcon className="shrink-0 text-accent" />
-            <span className="flex-1">Couldn&apos;t load videos: {error}</span>
-            <button onClick={refresh} className="font-semibold underline underline-offset-2">
-              Try again
-            </button>
-          </div>
-        )}
+      <div className="mx-auto flex max-w-[1800px]">
+        <Sidebar
+          categories={categories}
+          stats={stats}
+          view={view}
+          onView={changeView}
+          onNewCategory={newCategory}
+          onSettings={() => openManage("settings")}
+        />
 
-        {config.categories.map((category) => (
-          <CategorySection
-            key={category.id}
-            category={category}
-            feeds={feeds}
+        <main className="flex min-w-0 flex-1 flex-col gap-6 px-4 pt-5 pb-16 sm:px-6 lg:gap-8 lg:px-8 lg:pt-7">
+          <Toolbar
+            title={current?.name ?? "All channels"}
+            subtitle={
+              loading
+                ? `${total} channels · loading latest uploads…`
+                : `${total} channels · ${recent} uploaded in the last ${recentDays} days`
+            }
             sortBy={sortBy}
-            recentDays={recentDays}
+            onSortChange={setSortBy}
           />
-        ))}
-      </main>
+          <CategoryChips
+            categories={categories}
+            view={view}
+            onView={changeView}
+            onNewCategory={newCategory}
+          />
+          <OfflineBanner />
+          {error && <ErrorBanner message={error} onRetry={refresh} />}
 
-      <footer className="mx-auto max-w-[1600px] px-4 pb-10 text-xs text-muted sm:px-6">
-        Shows each channel&apos;s newest upload from its Videos tab (Shorts and live streams excluded). Your order is
-        saved in this browser.
-      </footer>
+          {categories.length === 0 ? (
+            <NoCategories onCreate={newCategory} />
+          ) : (
+            <div className="flex flex-col gap-12">
+              {shown.map((category) => (
+                <CategorySection
+                  key={category.id}
+                  category={category}
+                  feeds={feeds}
+                  sortBy={sortBy}
+                  recentDays={recentDays}
+                  showHeading={!current}
+                  onAddChannels={() => openManage("channels")}
+                />
+              ))}
+            </div>
+          )}
+        </main>
+      </div>
 
       <ManageDrawer
-        open={manageOpen}
+        open={manage.open}
+        tab={manage.tab}
+        onTabChange={(tab) => setManage((m) => ({ ...m, tab }))}
         onClose={closeManage}
-        config={config}
-        avatars={Object.fromEntries(Object.values(feeds).map((f) => [f.channelId, f.avatar]))}
-        recentDays={recentDays}
-        onRecentDaysChange={setRecentDays}
-      />
+      >
+        {manage.tab === "channels" && (
+          <ChannelsTab
+            config={config}
+            defaultCategoryId={current?.id}
+            avatars={Object.fromEntries(Object.values(feeds).map((f) => [f.channelId, f.avatar]))}
+          />
+        )}
+        {manage.tab === "categories" && <CategoriesTab config={config} focusKey={manage.focusNew} />}
+        {manage.tab === "settings" && (
+          <SettingsTab
+            config={config}
+            recentDays={recentDays}
+            onRecentDaysChange={setRecentDays}
+            theme={theme}
+            onThemeChange={setTheme}
+          />
+        )}
+      </ManageDrawer>
     </>
+  );
+}
+
+export default function Dashboard() {
+  return (
+    <ToastProvider>
+      <DashboardInner />
+    </ToastProvider>
   );
 }

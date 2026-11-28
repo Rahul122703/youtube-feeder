@@ -1,5 +1,5 @@
 /* FavVideos service worker: offline app shell + last-known videos. Bump VERSION to drop old caches. */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const IMAGES = `images-${VERSION}`;

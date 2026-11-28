@@ -1,5 +1,5 @@
+import { ExternalLink } from "lucide-react";
 import Avatar from "./Avatar";
-import { ExternalIcon } from "./icons";
 import { channelUrl } from "@/lib/display";
 import { formatDate, timeAgo } from "@/lib/format";
 import type { Item } from "./CategorySection";
@@ -20,18 +20,16 @@ export default function QuietChannels({ items, recentDays }: Props) {
       <h3 className="mb-3 text-sm font-semibold text-muted">
         No recent uploads <span className="font-normal">({recentDays}+ days)</span>
       </h3>
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2 xl:grid-cols-3 min-[1700px]:grid-cols-4">
         {items.map((item) => {
           const { channel, priority, feed } = item;
           const video = feed?.video;
           return (
             <li
               key={channel.channelId}
-              className="group/quiet flex items-center gap-3 rounded-xl bg-surface p-2.5 pr-2 transition-colors hover:bg-surface-2"
+              className="flex min-h-16 items-center gap-3 rounded-2xl border border-line bg-surface py-2 pr-1.5 pl-3 transition-colors duration-150 hover:bg-surface-2"
             >
-              <span className="w-6 shrink-0 text-center text-xs font-semibold text-muted tabular-nums">
-                #{priority}
-              </span>
+              <span className="w-6 shrink-0 text-xs font-semibold text-muted tabular-nums">#{priority}</span>
               <Avatar name={channel.name} src={feed?.avatar} size={36} />
               <div className="min-w-0 flex-1">
                 <a
@@ -48,7 +46,7 @@ export default function QuietChannels({ items, recentDays }: Props) {
                     target="_blank"
                     rel="noopener noreferrer"
                     title={`${video.title}\n${formatDate(video.published)}`}
-                    className="block truncate text-xs text-muted hover:text-fg"
+                    className="block truncate text-xs text-muted transition-colors duration-150 hover:text-fg"
                   >
                     {lastUploadLabel(item)} · {video.title}
                   </a>
@@ -62,9 +60,9 @@ export default function QuietChannels({ items, recentDays }: Props) {
                 rel="noopener noreferrer"
                 aria-label={`Open ${channel.name} on YouTube`}
                 title="Open channel"
-                className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-bg hover:text-fg"
+                className="grid size-11 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-surface-3 hover:text-fg sm:size-9"
               >
-                <ExternalIcon width={16} height={16} />
+                <ExternalLink size={16} aria-hidden />
               </a>
             </li>
           );

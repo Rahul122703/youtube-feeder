@@ -8,6 +8,7 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 const FEED_TTL = 10 * 60 * 1000; // 10 min
 const PAGE_TTL = 24 * 60 * 60 * 1000; // 1 day
+const DURATION_TTL = 30 * 24 * 60 * 60 * 1000; // 30 days (lengths don't change)
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "", parseTagValue: false });
 
@@ -116,9 +117,35 @@ async function loadLatestVideo(channelId: string): Promise<Video | null> {
     thumbnail: `https://i.ytimg.com/vi/${id}/hq720.jpg`,
     published: latest.published,
     views: views != null ? Number(views) : null,
+    duration: null, // filled in by getDuration (separate cache: it never changes)
   };
 }
 
 export function getLatestVideo(channelId: string, fresh = false): Promise<Video | null> {
   return cached(`feed:${channelId}`, FEED_TTL, () => loadLatestVideo(channelId), fresh);
+}
+
+/** "PT1H2M3S" -> 3723 */
+function parseIsoDuration(iso: string): number | null {
+  const m = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  if (!m) return null;
+  return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+}
+
+async function loadDuration(videoId: string): Promise<number | null> {
+  const res = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
+    headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Watch page returned ${res.status}`);
+  const html = await res.text();
+  const seconds = html.match(/"lengthSeconds":"(\d+)"/)?.[1];
+  if (seconds) return Number(seconds);
+  const iso = html.match(/<meta itemprop="duration" content="([^"]+)"/)?.[1];
+  return iso ? parseIsoDuration(iso) : null;
+}
+
+/** Video length in seconds. A video's length never changes, so it is fetched once per video id. */
+export function getDuration(videoId: string): Promise<number | null> {
+  return cached(`duration:${videoId}`, DURATION_TTL, () => loadDuration(videoId));
 }
