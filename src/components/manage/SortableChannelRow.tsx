@@ -3,7 +3,8 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Avatar from "../Avatar";
-import { ChevronDown, ChevronUp, GripIcon, TrashIcon } from "../icons";
+import { ChevronDown, ChevronUp, ExternalIcon, GripIcon, TrashIcon } from "../icons";
+import { channelUrl } from "@/lib/display";
 import type { Channel } from "@/lib/types";
 
 type Props = {
@@ -49,6 +50,16 @@ export default function SortableChannelRow({ channel, index, total, avatar, onMo
         <p className="truncate text-xs text-muted">@{channel.handle}</p>
       </div>
 
+      <a
+        href={channelUrl(channel.channelId)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open ${channel.name} on YouTube`}
+        title="Open channel"
+        className={iconBtn}
+      >
+        <ExternalIcon width={16} height={16} />
+      </a>
       <button
         onClick={() => onMove(index - 1)}
         disabled={index === 0}
@@ -68,7 +79,7 @@ export default function SortableChannelRow({ channel, index, total, avatar, onMo
       <button
         onClick={onRemove}
         aria-label={`Remove ${channel.name}`}
-        className={`${iconBtn} hover:!text-accent`}
+        className={`${iconBtn} hover:text-accent!`}
       >
         <TrashIcon width={16} height={16} />
       </button>

@@ -1,9 +1,10 @@
 "use client";
 
-import { PlayLogo, RefreshIcon, SlidersIcon } from "./icons";
+/* eslint-disable @next/next/no-img-element */
+import { RefreshIcon, SlidersIcon } from "./icons";
+import InstallButton from "./pwa/InstallButton";
 import { timeAgo } from "@/lib/format";
-
-type SortBy = "priority" | "newest";
+import type { SortBy } from "@/lib/display";
 
 type Props = {
   fetchedAt: string | null;
@@ -24,7 +25,7 @@ export default function Header({ fetchedAt, refreshing, onRefresh, onManage, sor
     <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
         <div className="mr-auto flex items-center gap-2.5">
-          <PlayLogo width={30} height={22} />
+          <img src="/icons/icon-192.png" alt="" width={32} height={32} className="size-8" />
           <div className="leading-tight">
             <h1 className="text-lg font-bold tracking-tight">FavVideos</h1>
             <p className="text-xs text-muted" suppressHydrationWarning>
@@ -48,6 +49,8 @@ export default function Header({ fetchedAt, refreshing, onRefresh, onManage, sor
             </button>
           ))}
         </div>
+
+        <InstallButton />
 
         <button
           onClick={onRefresh}

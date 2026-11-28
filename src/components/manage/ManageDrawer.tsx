@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { CloseIcon } from "../icons";
 import AddChannelForm from "./AddChannelForm";
 import SortableChannelList from "./SortableChannelList";
+import RecentDaysPicker from "./RecentDaysPicker";
 import type { useChannelConfig } from "@/hooks/useChannelConfig";
 
 type Props = {
@@ -11,9 +12,11 @@ type Props = {
   onClose: () => void;
   config: ReturnType<typeof useChannelConfig>;
   avatars: Record<string, string | null>;
+  recentDays: number;
+  onRecentDaysChange: (days: number) => void;
 };
 
-export default function ManageDrawer({ open, onClose, config, avatars }: Props) {
+export default function ManageDrawer({ open, onClose, config, avatars, recentDays, onRecentDaysChange }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,6 +68,7 @@ export default function ManageDrawer({ open, onClose, config, avatars }: Props) 
 
         <div className="flex-1 space-y-7 overflow-y-auto px-5 py-5">
           <AddChannelForm categories={config.categories} onAdd={config.add} />
+          <RecentDaysPicker value={recentDays} onChange={onRecentDaysChange} />
 
           {config.categories.map((category) => (
             <SortableChannelList

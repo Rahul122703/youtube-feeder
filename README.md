@@ -5,6 +5,8 @@ The latest upload from each of your favourite YouTube channels, grouped by categ
 - YouTube-style cards: thumbnail, title, channel avatar, views, "x days ago", priority badge, NEW badge (< 24h)
 - **Manage channels** drawer: drag-and-drop (mouse, touch or keyboard: focus the grip, Space, arrows, Space), up/down buttons, add by `@handle` or URL, remove, reset to default
 - Sort by **Priority** or **Newest**
+- Channels with nothing in the last N days (3/7/14/30/60, set in the drawer) move to a compact **No recent uploads** list under each category
+- **Installable PWA**: "Install app" button (Chrome/Edge/Android; on iPhone use Share → Add to Home Screen). Opens offline with your last-loaded videos
 - No database and no API key. Your list and order live in your browser's `localStorage`
 
 ## Run
@@ -28,3 +30,9 @@ The browser can't read YouTube data directly (CORS), so two small Next.js API ro
 If a feed can't be fetched, the card says **Not verified** and links to the channel. Nothing is invented.
 
 Default channels live in [src/lib/defaultChannels.ts](src/lib/defaultChannels.ts).
+
+## PWA
+
+- Manifest: [src/app/manifest.ts](src/app/manifest.ts). Service worker: [public/sw.js](public/sw.js) (registered only in production builds, so `npm run dev` never serves stale files)
+- Icons are generated from [scripts/icon.svg](scripts/icon.svg): edit it, then run `node scripts/generate-icons.mjs`
+- Installing needs HTTPS (or `localhost`), so test with `npm run build && npm start` or on the deployed site

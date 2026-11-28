@@ -7,8 +7,11 @@ import ManageDrawer from "./manage/ManageDrawer";
 import { AlertIcon } from "./icons";
 import { useChannelConfig } from "@/hooks/useChannelConfig";
 import { useLatestVideos } from "@/hooks/useLatestVideos";
+import { useStoredState } from "@/hooks/useStoredState";
+import { DEFAULT_RECENT_DAYS, RECENT_DAY_OPTIONS, type SortBy } from "@/lib/display";
 
-const SORT_KEY = "favvideos:sort";
+const isSort = (v: unknown): v is SortBy => v === "priority" || v === "newest";
+const isRecentDays = (v: unknown): v is number => RECENT_DAY_OPTIONS.includes(v as number);
 
 export default function Dashboard() {
   const config = useChannelConfig();
@@ -20,24 +23,15 @@ export default function Dashboard() {
 
   const [manageOpen, setManageOpen] = useState(false);
   const closeManage = useCallback(() => setManageOpen(false), []);
-  const [sortBy, setSortBy] = useState<"priority" | "newest">("priority");
+  const [sortBy, setSortBy] = useStoredState<SortBy>("favvideos:sort", "priority", isSort);
+  const [recentDays, setRecentDays] = useStoredState("favvideos:recentDays", DEFAULT_RECENT_DAYS, isRecentDays);
   const [, setTick] = useState(0);
 
-  // Restore sort preference, and re-render every minute so "x minutes ago" stays current.
+  // Re-render every minute so "x minutes ago" stays current.
   useEffect(() => {
-    try {
-      if (localStorage.getItem(SORT_KEY) === "newest") setSortBy("newest");
-    } catch {}
     const t = setInterval(() => setTick((n) => n + 1), 60_000);
     return () => clearInterval(t);
   }, []);
-
-  const changeSort = (s: "priority" | "newest") => {
-    setSortBy(s);
-    try {
-      localStorage.setItem(SORT_KEY, s);
-    } catch {}
-  };
 
   return (
     <>
@@ -47,7 +41,7 @@ export default function Dashboard() {
         onRefresh={refresh}
         onManage={() => setManageOpen(true)}
         sortBy={sortBy}
-        onSortChange={changeSort}
+        onSortChange={setSortBy}
       />
 
       <main className="mx-auto flex max-w-[1600px] flex-col gap-12 px-4 py-6 sm:px-6 sm:py-8">
@@ -65,7 +59,13 @@ export default function Dashboard() {
         )}
 
         {config.categories.map((category) => (
-          <CategorySection key={category.id} category={category} feeds={feeds} sortBy={sortBy} />
+          <CategorySection
+            key={category.id}
+            category={category}
+            feeds={feeds}
+            sortBy={sortBy}
+            recentDays={recentDays}
+          />
         ))}
       </main>
 
@@ -79,6 +79,8 @@ export default function Dashboard() {
         onClose={closeManage}
         config={config}
         avatars={Object.fromEntries(Object.values(feeds).map((f) => [f.channelId, f.avatar]))}
+        recentDays={recentDays}
+        onRecentDaysChange={setRecentDays}
       />
     </>
   );

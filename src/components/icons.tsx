@@ -15,10 +15,9 @@ const base = (props: P) => ({
   ...props,
 });
 
-export const PlayLogo = (p: P) => (
-  <svg {...base(p)} viewBox="0 0 28 20" stroke="none">
-    <rect width="28" height="20" rx="6" fill="var(--accent)" />
-    <path d="M11 6l7 4-7 4z" fill="#fff" />
+export const DownloadIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
   </svg>
 );
 export const RefreshIcon = (p: P) => (
@@ -68,6 +67,11 @@ export const CloseIcon = (p: P) => (
 export const PlusIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+export const ExternalIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
   </svg>
 );
 export const AlertIcon = (p: P) => (
