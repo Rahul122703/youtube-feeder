@@ -125,6 +125,45 @@
   }
 }
 
+/* ---------- Horizontal scroller with edge fades ----------
+   The component sets --fade-l / --fade-r to 0px or a width depending on whether
+   more content is hidden on that side. @property makes the change animate. */
+@property --fade-l {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.fade-x {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%
+  );
+  transition:
+    --fade-l 200ms ease-out,
+    --fade-r 200ms ease-out;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* ---------- Skeleton ---------- */
 @keyframes shimmer {
   100% {
